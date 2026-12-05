@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pitwall"
+version = "0.1.0"
+description = "Formula 1 race strategy research tooling"
+requires-python = ">=3.12"
+dependencies = ["fastf1>=3.7,<4", "pyarrow>=22", "duckdb>=1.1"]
+
+[project.scripts]
+pitwall-ingest = "pitwall.data.ingest:main"
+pitwall-quality = "pitwall.data.query:main"
+
+[dependency-groups]
+dev = ["pytest>=9"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
