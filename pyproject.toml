@@ -12,6 +12,7 @@ dependencies = ["fastf1>=3.7,<4", "pyarrow>=22", "duckdb>=1.1"]
 [project.scripts]
 pitwall-ingest = "pitwall.data.ingest:main"
 pitwall-quality = "pitwall.data.query:main"
+pitwall-clean = "pitwall.data.clean:main"
 
 [dependency-groups]
 dev = ["pytest>=9"]

@@ -14,6 +14,7 @@ This project is in early development. Only the data layer is built so far.
 - Race lap ingestion from FastF1 into versioned Parquet snapshots, with provenance metadata and atomic writes.
 - Chronological train, validation and test splits enforced in code, so test seasons cannot be read by accident.
 - DuckDB data-quality report: lap counts, pit flags and missing timing fields per driver and race.
+- Lap cleaning that flags lap 1, pit in and out laps, safety car, VSC, red flag, yellow, wet, traffic and outlier laps, and computes the gap to the car ahead. Rows are flagged, never deleted.
 - Tests and CI on every push.
 
 **Planned**
@@ -43,6 +44,12 @@ Ingest a race (development seasons only: 2022 for fitting, 2023 for validation):
 pitwall-ingest 2022 1
 ```
 
+Flag the race laps (writes `data/processed/.../laps_clean.parquet`):
+
+```bash
+pitwall-clean 2022 1
+```
+
 Print the data-quality report for the fitting split:
 
 ```bash
@@ -67,10 +74,12 @@ The 2024 and 2025 test seasons stay sealed until the model and decision policy a
 src/pitwall/
   data/
     ingest.py    FastF1 race laps to Parquet, with provenance and atomic writes
+    clean.py     Cleaning flags, gap to the car ahead and tyre age per lap
     query.py     DuckDB data-quality report over split-guarded snapshots
     splits.py    Chronological season partitions and the guard that enforces them
 tests/
   test_data.py   Ingestion and split guard tests
+  test_clean.py  Cleaning flag tests on synthetic laps
   test_query.py  Data-quality query tests
 PLAN.md          Full build plan, modeling decisions and evaluation design
 ```
@@ -85,7 +94,8 @@ PLAN.md          Full build plan, modeling decisions and evaluation design
 
 - [x] Repo scaffold, CI and tests
 - [x] Race ingestion with provenance and split guards
-- [ ] Cleaning flags and features (pit laps, safety car laps, traffic, tire age, compound)
+- [x] Cleaning flags (pit laps, safety car and VSC laps, traffic, outliers, tire age)
+- [ ] Features (compound C-number, fuel and race progress, track evolution)
 - [ ] Lap-time model with uncertainty, plus a LightGBM quantile benchmark
 - [ ] Pit loss and safety car hazard models
 - [ ] NumPy reference simulator and JAX simulator with parity tests
